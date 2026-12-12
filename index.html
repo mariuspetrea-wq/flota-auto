@@ -62,4 +62,25 @@ if(target){
 addDeleteButtons();
 new MutationObserver(addDeleteButtons).observe(target,{childList:true,subtree:true});
 }
-})();</script></body></html>
+})();
+document.addEventListener('click',function(e){
+let btn=e.target.closest('button[data-fleet-delete="1"]');
+if(!btn)return;
+e.preventDefault();
+e.stopImmediatePropagation();
+let row=btn.previousElementSibling;
+let id=row?.getAttribute('data-open');
+let vs=JSON.parse(localStorage.getItem('fleetVehicles')||'[]');
+let v=vs.find(x=>String(x.id)===String(id));
+let allowed=['SM01NEW','SM02NEW','SM22NEW'];
+if(!v||!allowed.includes(String(v.plate).toUpperCase().replace(/\s/g,''))){
+alert('Acest vehicul nu este pe lista celor trei aprobate.');
+return;
+}
+if(!confirm('Ștergi vehiculul '+v.plate+' și documentele asociate?'))return;
+localStorage.setItem('fleetVehicles',JSON.stringify(vs.filter(x=>String(x.id)!==String(id))));
+let ds=JSON.parse(localStorage.getItem('fleetDocuments')||'[]');
+localStorage.setItem('fleetDocuments',JSON.stringify(ds.filter(x=>String(x.vehicleId)!==String(id))));
+alert('Vehiculul '+v.plate+' a fost șters.');
+location.reload();
+},true);</script></body></html>
