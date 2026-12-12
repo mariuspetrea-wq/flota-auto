@@ -54,7 +54,7 @@ ds=ds.filter(x=>String(x.vehicleId)!==String(id));
 save();
 }
 };
-b.insertAdjacentElement('afterend',d);
+d.onclick=function(){b.click();let del=document.getElementById('deleteV');if(del)del.click();};b.insertAdjacentElement('afterend',d);
 });
 }
 let target=document.getElementById('vehicles');
