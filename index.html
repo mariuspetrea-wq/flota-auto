@@ -72,7 +72,7 @@ let row=btn.previousElementSibling;
 let id=row?.getAttribute('data-open');
 let vs=JSON.parse(localStorage.getItem('fleetVehicles')||'[]');
 let v=vs.find(x=>String(x.id)===String(id));
-let allowed=['SM01NEW','SM02NEW','SM22NEW'];
+let allowed=['SM01NEW','SM02NEW','SM14NEW'];
 if(!v||!allowed.includes(String(v.plate).toUpperCase().replace(/\s/g,''))){
 alert('Acest vehicul nu este pe lista celor trei aprobate.');
 return;
