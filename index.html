@@ -35,4 +35,31 @@ $('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=asyn
 async function notifyCheck(){if(!('Notification'in window)||Notification.permission!=='granted')return;let today=new Date().toISOString().slice(0,10);ds.forEach(d=>{let n=days(d.expiry),t=lead(d.type);if(t===null||n===null||n<0||n>t)return;let k='flotaNotice_'+d.id+'_'+today;if(localStorage.getItem(k))return;let v=vs.find(x=>x.id===d.vehicleId);try{new Notification('Flota Auto – '+d.type,{body:`${v?.plate||'Autovehicul'}: ${n===0?'expiră astăzi':'expiră în '+n+' zile'}.`});localStorage.setItem(k,'1')}catch{}})}
 $('notify').onclick=async()=>{if(!('Notification'in window)){alert('Browserul nu permite notificări aici.');return}let p=await Notification.requestPermission();alert(p==='granted'?'Notificările sunt activate. Verificarea se face când deschizi aplicația.':'Permisiunea nu a fost acordată.')};document.addEventListener('visibilitychange',()=>{if(!document.hidden)notifyCheck()});render();notifyCheck();
 })();
-</script></body></html>
+(function(){
+function addDeleteButtons(){
+document.querySelectorAll('#vehicles button.vehicle[data-open]').forEach(function(b){
+if(b.nextElementSibling&&b.nextElementSibling.dataset.fleetDelete==='1')return;
+let d=document.createElement('button');
+d.type='button';
+d.textContent='Șterge acest vehicul';
+d.dataset.fleetDelete='1';
+d.style.cssText='display:block;width:100%;margin:6px 0 12px;padding:10px;color:#b91c1c;background:white;border:1px solid #b91c1c;border-radius:8px';
+d.onclick=function(){
+let id=b.getAttribute('data-open');
+let v=vs.find(x=>String(x.id)===String(id));
+if(!v)return;
+if(confirm('Ștergi '+(v.name||v.plate||'acest vehicul')+' și documentele asociate?')){
+vs=vs.filter(x=>String(x.id)!==String(id));
+ds=ds.filter(x=>String(x.vehicleId)!==String(id));
+save();
+}
+};
+b.insertAdjacentElement('afterend',d);
+});
+}
+let target=document.getElementById('vehicles');
+if(target){
+addDeleteButtons();
+new MutationObserver(addDeleteButtons).observe(target,{childList:true,subtree:true});
+}
+})();</script></body></html>
